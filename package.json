@@ -1,6 +1,7 @@
 {
   "name": "ai-review",
   "version": "0.1.2",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "description": "Caret — Electron + React + TypeScript + Python FastAPI sidecar",
   "main": "out/main/index.js",
