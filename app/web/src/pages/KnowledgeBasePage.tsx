@@ -135,7 +135,7 @@ export default function KnowledgeBasePage() {
 
   return (
     <section>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">医学知识库</h1>
         <input
           ref={fileInputRef}
@@ -199,7 +199,7 @@ export default function KnowledgeBasePage() {
           知识库为空，上传指南 / 药品说明书等参考文档（pdf / txt / csv / docx）后自动索引
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div role="region" aria-label="知识库列表" tabIndex={0} className="file-list overflow-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-500">

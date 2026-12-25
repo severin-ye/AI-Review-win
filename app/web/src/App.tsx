@@ -31,13 +31,14 @@ export default function App() {
 
   return (
     <LicenseGate>
-      <div className="flex h-screen bg-slate-50 text-slate-800">
+      <div className="caret-shell flex h-screen bg-slate-50 text-slate-800">
       <aside className="flex w-52 shrink-0 flex-col border-r border-slate-200 bg-white">
         <div className="px-4 py-4 text-lg font-semibold">Caret</div>
-        <nav className="flex-1 space-y-1 px-2">
+        <nav aria-label="主导航" className="flex-1 space-y-1 px-2">
           {navItems.map((item) => (
             <a
               key={item.to}
+              aria-current={path === item.to || path.startsWith(`${item.to}/`) ? 'page' : undefined}
               href={`#${item.to}`}
               className={clsx(
                 'block rounded-md px-3 py-2 text-sm',
@@ -54,7 +55,7 @@ export default function App() {
           <BackendStatus />
         </div>
       </aside>
-      <main className="flex-1 overflow-auto p-6">
+      <main className="caret-main min-w-0 flex-1 overflow-auto p-6">
         <LicenseBanner />
         {isBrowserPreview() && (
           <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">

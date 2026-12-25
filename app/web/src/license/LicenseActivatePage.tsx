@@ -86,7 +86,7 @@ export default function LicenseActivatePage({ snapshot }: { snapshot?: LicenseSn
   }
 
   return (
-    <div className="flex h-screen items-center justify-center bg-slate-50 p-6">
+    <div className="license-screen flex min-h-dvh items-center justify-center bg-slate-50 p-6">
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
         <h1 className="mb-1 text-xl font-semibold text-slate-800">激活许可证</h1>
         <p className="mb-6 text-sm text-slate-500">

@@ -59,7 +59,7 @@
   .form-item input, .form-item select { width: 100%; }
   .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none;
                 align-items: center; justify-content: center; z-index: 50; }
-  .modal-mask.show { display: flex; }
+  .modal-mask[open] { display: flex; }
   .modal { background: #fff; border-radius: 10px; padding: 22px 24px; width: min(680px, 92vw);
            max-height: 84vh; overflow: auto; }
   .modal h3 { margin-bottom: 14px; font-size: 16px; }
@@ -80,6 +80,35 @@
   pre.pem { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
             padding: 10px; font-size: 12px; overflow: auto; white-space: pre-wrap; }
   .row-actions button { margin: 1px 2px; }
+header { flex-wrap:wrap; gap:.75rem; }
+main { padding:clamp(1rem,2.5vw,2rem); overflow-wrap:anywhere; }
+main .card { min-width:0; padding:clamp(.875rem,2vw,1.375rem); }
+.form-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+.form-grid > *, .toolbar > *, .dash-item { min-width:0; max-width:100%; }
+:where(input,select,textarea) { max-width:100%; }
+.btn, .toolbar input, .toolbar select { min-height:38px; }
+.tabs { overflow-x:auto; }
+.tabs button { flex:none; min-height:44px; }
+.license-list { overflow:auto; max-height:66dvh; overscroll-behavior:contain; }
+.license-list table { min-width:52rem; }
+.license-list th { position:sticky; top:0; background:#f6f8fb; z-index:1; }
+.license-list .row-actions { min-width:12rem; white-space:normal; }
+.modal-mask { border:0; width:100%; height:100dvh; max-width:none; max-height:none; margin:0; color:inherit; padding:.75rem; }
+.modal-mask::backdrop { background:transparent; }
+.modal { max-height:calc(100dvh - 1.5rem); max-width:100%; padding:clamp(1rem,3vw,1.5rem); overflow:auto; overflow-wrap:anywhere; }
+.modal .close { border:0; background:none; min-width:40px; min-height:40px; }
+.modal table { min-width:36rem; }
+.key-box, pre.pem { overflow-wrap:anywhere; }
+:focus-visible { outline:3px solid #2563eb; outline-offset:-2px; }
+@media (max-width:38rem) {
+  header { padding:1rem; }
+  .dash-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.625rem; }
+  .tabs button { padding-inline:.75rem; }
+  .toolbar > * { flex:1 1 auto; }
+  .btn, input, select { min-height:44px; }
+  input, select, textarea { font-size:1rem; }
+  .toast { max-width:calc(100vw - 2rem); right:1rem; }
+}
 </style>
 </head>
 <body>
@@ -115,7 +144,7 @@
 
   <!-- Tabs -->
   <div class="tabs">
-    <button class="active" data-tab="licenses" onclick="switchTab('licenses')">许可证</button>
+    <button class="active" aria-pressed="true" data-tab="licenses" onclick="switchTab('licenses')">许可证</button>
     <button data-tab="create" onclick="switchTab('create')">创建</button>
     <button data-tab="events" onclick="switchTab('events')">事件</button>
     <button data-tab="settings" onclick="switchTab('settings')">设置</button>
@@ -125,7 +154,7 @@
   <section id="tab-licenses">
     <div class="card">
       <div class="toolbar">
-        <input id="searchBox" placeholder="搜索名称 / 备注 / Key 前缀" style="width:240px"
+        <input id="searchBox" aria-label="搜索名称、备注或 Key 前缀" placeholder="搜索名称 / 备注 / Key 前缀" style="width:240px"
                oninput="debounceLoad()">
         <select id="statusFilter" onchange="loadLicenses()">
           <option value="">全部状态</option>
@@ -138,6 +167,7 @@
         <button class="btn" onclick="loadLicenses()">刷新</button>
       </div>
       <div style="overflow-x:auto">
+      <div class="license-list" tabindex="0" role="region" aria-label="许可证列表">
       <table>
         <thead><tr>
           <th onclick="setSort('created_at')">Key</th>
@@ -153,6 +183,7 @@
         </tr></thead>
         <tbody id="licenseRows"><tr><td colspan="10">加载中…</td></tr></tbody>
       </table>
+      </div>
       </div>
     </div>
   </section>
@@ -233,12 +264,12 @@
 </main>
 
 <!-- 通用模态框 -->
-<div class="modal-mask" id="modalMask">
+<dialog class="modal-mask" id="modalMask" aria-labelledby="modalTitle">
   <div class="modal">
-    <span class="close" onclick="closeModal()">✕</span>
+    <button type="button" class="close" aria-label="关闭" onclick="closeModal()">✕</button>
     <div id="modalBody"></div>
   </div>
-</div>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -286,9 +317,11 @@ function esc(s) {
 }
 function showModal(html) {
   document.getElementById('modalBody').innerHTML = html;
-  document.getElementById('modalMask').classList.add('show');
+  document.querySelector('#modalBody h3').id = 'modalTitle';
+  const dialog = document.getElementById('modalMask');
+  if (!dialog.open) dialog.showModal();
 }
-function closeModal() { document.getElementById('modalMask').classList.remove('show'); }
+function closeModal() { document.getElementById('modalMask').close(); }
 
 // ---------- 仪表盘 ----------
 async function loadStatus() {
@@ -565,8 +598,10 @@ async function regenKeys() {
 
 // ---------- 初始化 ----------
 function switchTab(name) {
-  document.querySelectorAll('.tabs button').forEach(b =>
-    b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === name);
+    b.setAttribute('aria-pressed', String(b.dataset.tab === name));
+  });
   ['licenses', 'create', 'events', 'settings'].forEach(t =>
     document.getElementById('tab-' + t).style.display = t === name ? '' : 'none');
   if (name === 'settings') loadConfig();
