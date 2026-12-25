@@ -513,6 +513,7 @@ export default function WorkbenchPage() {
   const load = useWorkbenchStore((s) => s.load)
   const reset = useWorkbenchStore((s) => s.reset)
   const [confirmRejectAll, setConfirmRejectAll] = useState(false)
+  const [pane, setPane] = useState<'original' | 'changes' | 'evidence'>('changes')
   const batch = useWorkbenchStore((s) => s.batch)
   const order = useWorkbenchStore((s) => s.order)
 
@@ -540,7 +541,10 @@ export default function WorkbenchPage() {
         e.preventDefault()
         if (e.key === '1') void state.decide(c.id, 'rejected')
         else if (e.key === '2') void state.decide(c.id, 'accepted')
-        else state.setEditing(c.id)
+        else {
+          setPane('changes')
+          state.setEditing(c.id)
+        }
       }
     }
     window.addEventListener('keydown', onKey)
@@ -559,7 +563,7 @@ export default function WorkbenchPage() {
   }
 
   return (
-    <section className="-m-6 flex h-screen flex-col">
+    <section className="review-workspace -m-6 flex h-dvh min-w-0 flex-col" data-pane={pane}>
       <TopBar onRejectAll={() => setConfirmRejectAll(true)} />
       {error && (
         <div className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600">{error}</div>
@@ -567,32 +571,42 @@ export default function WorkbenchPage() {
       {loading || storeDocId !== docId ? (
         <div className="flex flex-1 items-center justify-center text-sm text-slate-400">加载中…</div>
       ) : (
-        <div className="grid flex-1 grid-cols-12 overflow-hidden">
-          <div className="col-span-4 overflow-hidden border-r border-slate-200 bg-white">
-            <div className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-400">
-              文档原文（高亮句可点击定位）
+        <>
+          <nav className="review-nav" aria-label="审校视图">
+            <button type="button" data-view="paired-original" aria-pressed={pane !== 'evidence'}
+              onClick={() => setPane('original')}>文档原文</button>
+            {([['original', '文档原文'], ['changes', '修改建议'], ['evidence', '证据面板']] as const).map(([key, label]) => (
+              <button key={key} type="button" data-view={key} aria-pressed={pane === key}
+                onClick={() => setPane(key)}>{label}</button>
+            ))}
+          </nav>
+          <div className="review-panes">
+            <div className="review-original border-r border-slate-200 bg-white">
+              <div className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-400">
+                文档原文（高亮句可点击定位）
+              </div>
+              <div className="min-h-0 flex-1">
+                <DocumentPane />
+              </div>
             </div>
-            <div className="h-[calc(100%-2rem)]">
-              <DocumentPane />
+            <div className="review-changes border-r border-slate-200 bg-slate-50/60">
+              <div className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-400">
+                修改建议（{order.length} 条）· 快捷键 j/k 切换 · 1 保留原文 · 2 采纳 · 3 自定义
+              </div>
+              <div className="min-h-0 flex-1">
+                <CorrectionsPane />
+              </div>
+            </div>
+            <div className="review-evidence bg-white">
+              <div className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-400">
+                证据面板
+              </div>
+              <div className="min-h-0 flex-1">
+                <EvidencePane />
+              </div>
             </div>
           </div>
-          <div className="col-span-5 overflow-hidden border-r border-slate-200 bg-slate-50/60">
-            <div className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-400">
-              修改建议（{order.length} 条）· 快捷键 j/k 切换 · 1 保留原文 · 2 采纳 · 3 自定义
-            </div>
-            <div className="h-[calc(100%-2rem)]">
-              <CorrectionsPane />
-            </div>
-          </div>
-          <div className="col-span-3 overflow-hidden bg-white">
-            <div className="border-b border-slate-100 px-4 py-2 text-xs font-medium text-slate-400">
-              证据面板
-            </div>
-            <div className="h-[calc(100%-2rem)]">
-              <EvidencePane />
-            </div>
-          </div>
-        </div>
+        </>
       )}
 
       <Dialog open={confirmRejectAll} onOpenChange={setConfirmRejectAll}>
